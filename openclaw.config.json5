@@ -1,0 +1,109 @@
+{
+  // ──────────────────────────────────────────────
+  // afridev AI Customer Support - OpenClaw Config
+  // ──────────────────────────────────────────────
+
+  // AI Model — pick one and set the matching env var in .env
+  // Options: anthropic/claude-sonnet-4-5, openai/gpt-4o, google/gemini-2.5-pro, ollama/llama3
+  model: "google/gemini-2.5-pro",
+
+  agents: {
+    list: [
+      {
+        id: "support",
+        name: "afridev Support",
+        default: true,
+        workspace: "./workspace",
+
+        // System prompt loaded from file for easier editing
+        systemPromptFile: "./system-prompt.md",
+
+        groupChat: {
+          mentionPatterns: ["@afridevbot", "afridev"],
+          historyLimit: 30,
+        },
+
+        tools: {
+          profile: "messaging",
+          allow: ["telegram"],
+        },
+      },
+    ],
+  },
+
+  bindings: [
+    {
+      agentId: "support",
+      match: { channel: "telegram" },
+    },
+  ],
+
+  channels: {
+    telegram: {
+      enabled: true,
+
+      // Set your bot token in .env as TELEGRAM_BOT_TOKEN
+      // botToken: "from-env",
+
+      // ── DM Support ──
+      // "open"    → anyone can DM the bot
+      // "pairing" → users must pair first (more secure)
+      dmPolicy: "open",
+
+      // ── Discussion Group (linked to your afridev channel) ──
+      groups: {
+        // Default: require @mention in all groups
+        "*": {
+          requireMention: true,
+        },
+
+        // ┌─────────────────────────────────────────────┐
+        // │ REPLACE with your afridev discussion group ID │
+        // │ How to find it: see README.md                 │
+        // └─────────────────────────────────────────────┘
+        "YOUR_AFRIDEV_GROUP_ID": {
+          groupPolicy: "open",
+          requireMention: true,
+          systemPrompt: "You are the afridev community support assistant. Be helpful, friendly, and concise. If you don't know something, say so honestly.",
+        },
+      },
+
+      // ── Custom Commands (show up in Telegram menu) ──
+      customCommands: [
+        { command: "help", description: "Get help and see available commands" },
+        { command: "faq", description: "Frequently asked questions" },
+        { command: "pricing", description: "View plans and pricing" },
+        { command: "contact", description: "Contact the afridev team" },
+        { command: "status", description: "Check service status" },
+      ],
+
+      // ── Response Behavior ──
+      streamMode: "partial",
+      replyToMode: "first",
+      linkPreview: true,
+      historyLimit: 30,
+
+      draftChunk: {
+        minChars: 150,
+        maxChars: 600,
+        breakPreference: "paragraph",
+      },
+
+      // ── Features ──
+      actions: {
+        reactions: true,
+        sendMessage: true,
+      },
+      reactionNotifications: "own",
+      mediaMaxMb: 5,
+
+      // ── Reliability ──
+      retry: {
+        attempts: 3,
+        minDelayMs: 400,
+        maxDelayMs: 30000,
+        jitter: 0.1,
+      },
+    },
+  },
+}

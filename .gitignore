@@ -1,0 +1,22 @@
+# Secrets
+.env
+*.pem
+*.key
+
+# OpenClaw runtime
+workspace/
+.openclaw/
+
+# Node
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
